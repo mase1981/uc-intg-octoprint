@@ -20,7 +20,9 @@ from intg_octoprint.button import (
     OctoPrintConnectButton,
     OctoPrintDisconnectButton,
 )
+from intg_octoprint.number import create_numbers
 from intg_octoprint.remote import OctoPrintRemote
+from intg_octoprint.webview import create_webviews
 from intg_octoprint.sensor import (
     OctoPrintStatusSensor,
     OctoPrintProgressSensor,
@@ -33,6 +35,8 @@ _LOG = logging.getLogger(__name__)
 
 # Entity IDs are "<type>.<device id>_<suffix>" (remote: "remote.<device id>").
 _ENTITY_SUFFIXES = (
+    "_tool0_target",
+    "_bed_target",
     "_time_remaining",
     "_connection",
     "_disconnect",
@@ -44,6 +48,7 @@ _ENTITY_SUFFIXES = (
     "_stop",
     "_home",
     "_file",
+    "_ui",
 )
 
 
@@ -112,4 +117,6 @@ class OctoPrintDriver(BaseIntegrationDriver[OctoPrintDevice, OctoPrintConfig]):
             OctoPrintTimeRemainingSensor(device_config, device),
             OctoPrintFileSensor(device_config, device),
             OctoPrintConnectionSensor(device_config, device),
+            *create_numbers(device_config, device),
+            *create_webviews(device_config, device),
         ]

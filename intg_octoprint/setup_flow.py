@@ -54,6 +54,11 @@ class OctoPrintSetupFlow(BaseSetupFlow[OctoPrintConfig]):
                     "label": {"en": "Path (e.g., /octoprint/)"},
                     "field": {"text": {"value": "/"}},
                 },
+                {
+                    "id": "use_webview",
+                    "label": {"en": "Add OctoPrint web UI as a web view (firmware 2.14.0+)"},
+                    "field": {"checkbox": {"value": False}},
+                },
             ],
         )
 
@@ -76,6 +81,7 @@ class OctoPrintSetupFlow(BaseSetupFlow[OctoPrintConfig]):
         name = input_values.get("name", f"OctoPrint ({host})").strip()
         ssl = input_values.get("ssl", False)
         path = input_values.get("path", "/").strip()
+        use_webview = str(input_values.get("use_webview", "false")).lower() == "true"
 
         if not path.startswith("/"):
             path = f"/{path}"
@@ -92,7 +98,8 @@ class OctoPrintSetupFlow(BaseSetupFlow[OctoPrintConfig]):
                 port=port,
                 api_key=api_key,
                 ssl=ssl,
-                path=path
+                path=path,
+                use_webview=use_webview,
             )
 
             test_device = OctoPrintDevice(test_config)

@@ -30,6 +30,7 @@ class OctoPrintDevice(PollingDevice):
         self._job_state: dict[str, Any] | None = None
         self._version: dict[str, Any] | None = None
         self._reachable: bool = False
+        self._connect_lock = asyncio.Lock()
 
     def _build_base_url(self) -> str:
         """Build the base URL for OctoPrint API."""
@@ -55,6 +56,27 @@ class OctoPrintDevice(PollingDevice):
     def log_id(self) -> str:
         return f"{self.name} ({self.address})"
 
+    async def connect(self) -> bool:
+        async with self._connect_lock:
+            return await super().connect()
+
+    @property
+    def available(self) -> bool:
+        return self.is_connected and self._reachable
+
+    @property
+    def bed_target(self) -> float | None:
+        return self._target("bed")
+
+    @property
+    def tool_target(self) -> float | None:
+        return self._target("tool0")
+
+    def _target(self, heater: str) -> float | None:
+        temperature = (self._printer_state or {}).get("temperature") or {}
+        target = (temperature.get(heater) or {}).get("target")
+        return target if isinstance(target, (int, float)) else None
+
     async def establish_connection(self) -> None:
         """Framework hook: connect, but never fail.
 
@@ -77,9 +99,10 @@ class OctoPrintDevice(PollingDevice):
 
     async def disconnect(self) -> None:
         """Stop polling and close the HTTP session."""
-        await super().disconnect()
-        await self._disconnect()
-        self._reachable = False
+        async with self._connect_lock:
+            await super().disconnect()
+            await self._disconnect()
+            self._reachable = False
 
     async def _connect(self) -> bool:
         """Establish connection to OctoPrint."""
@@ -176,6 +199,7 @@ class OctoPrintDevice(PollingDevice):
 
     def _emit_update(self) -> None:
         """Emit entity update events for all entities."""
+        self.push_update()
         button_pause_id = f"button.{self.identifier}_pause"
         button_resume_id = f"button.{self.identifier}_resume"
         button_stop_id = f"button.{self.identifier}_stop"
@@ -367,6 +391,9 @@ class OctoPrintDevice(PollingDevice):
         except Exception as err:
             _LOG.error("[%s] API request error: %s", self.log_id, err)
             return False, None
+
+    async def refresh(self) -> None:
+        await self._poll()
 
     async def pause_job(self) -> bool:
         """Pause the current print job."""

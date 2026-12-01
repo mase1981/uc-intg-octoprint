@@ -68,6 +68,14 @@ Real-time monitoring of printer state:
 - **File Sensor** - Currently loaded file name
 - **Connection Sensor** - Integration connection status
 
+### 🔢 **Number Entities**
+
+Bed and hotend target temperature sliders (0 turns the heater off). Requires Remote firmware 2.14.0 or newer.
+
+### 🌐 **Web View (optional)**
+
+Tick "Add OctoPrint web UI as a web view" during setup to add the OctoPrint web interface as a web view entity. Off by default. Requires Remote firmware 2.14.0 or newer.
+
 ### **Protocol Requirements**
 
 - **Protocol**: OctoPrint REST API

@@ -20,6 +20,7 @@ class OctoPrintConfig:
     api_key: str
     ssl: bool = False
     path: str = "/"
+    use_webview: bool = False
 
 
 class OctoPrintConfigManager(BaseConfigManager[OctoPrintConfig]):
