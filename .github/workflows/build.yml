@@ -82,7 +82,9 @@ jobs:
                 --hidden-import intg_${INTG_NAME}.device \
                 --hidden-import intg_${INTG_NAME}.config \
                 --hidden-import intg_${INTG_NAME}.media_player \
-                --hidden-import intg_${INTG_NAME}.setup_flow \n                --hidden-import intg_${INTG_NAME}.number \n                --hidden-import intg_${INTG_NAME}.webview \
+                --hidden-import intg_${INTG_NAME}.setup_flow \
+                --hidden-import intg_${INTG_NAME}.number \
+                --hidden-import intg_${INTG_NAME}.webview \
                 --paths . \
                 intg_${INTG_NAME}/__init__.py"
 
